@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⭐ Star Collector Sky!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --sky1: #0a0a2e;
+  --sky2: #1a1a5e;
+  --sky3: #2d1b69;
+  --gold: #FFD700;
+  --gold2: #FFA500;
+  --mint: #56E89A;
+}
+
+body {
+  font-family: 'Fredoka One', cursive;
+  background: radial-gradient(ellipse at top, #1a1a5e 0%, #0a0a2e 60%, #000010 100%);
+  min-height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  position: relative;
+}
+
+/* ── TWINKLING BG STARS ── */
+#bg-stars { position:fixed; inset:0; pointer-events:none; z-index:0; }
+.bg-star {
+  position:absolute;
+  border-radius:50%;
+  background:#fff;
+  animation: twinkle linear infinite;
+}
+@keyframes twinkle {
+  0%,100% { opacity:0.2; transform:scale(1); }
+  50%      { opacity:1;   transform:scale(1.4); }
+}
+
+/* ── MOON ── */
+#moon {
+  position:fixed;
+  top:20px; right:30px;
+  width:80px; height:80px;
+  background: radial-gradient(circle at 35% 35%, #FFFDE7, #FFD54F);
+  border-radius:50%;
+  box-shadow: 0 0 40px 10px rgba(255,213,79,0.3);
+  z-index:1;
+  pointer-events:none;
+}
+#moon::after {
+  content:'';
+  position:absolute;
+  top:12px; left:18px;
+  width:18px; height:18px;
+  background:rgba(255,200,50,0.25);
+  border-radius:50%;
+}
+
+/* ── HEADER ── */
+#header {
+  position:relative; z-index:10;
+  text-align:center;
+  padding:14px 10px 6px;
+}
+#header h1 {
+  font-size:clamp(1.8rem,6vw,3rem);
+  color:#FFD700;
+  text-shadow: 0 0 20px rgba(255,215,0,0.6), 0 3px 0 #b8860b;
+  letter-spacing:1px;
+}
+
+/* ── PROMPT BOX ── */
+#prompt-box {
+  position:relative; z-index:10;
+  margin:0 auto 6px;
+  width:min(420px,92%);
+  background:rgba(255,255,255,0.08);
+  border:3px solid rgba(255,215,0,0.4);
+  border-radius:24px;
+  padding:10px 20px 12px;
+  text-align:center;
+  backdrop-filter:blur(6px);
+  box-shadow:0 0 30px rgba(255,215,0,0.1);
+}
+#prompt-label {
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  font-size:clamp(0.8rem,2vw,0.95rem);
+  color:rgba(255,255,255,0.6);
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin-bottom:2px;
+}
+#prompt-number {
+  font-size:clamp(3.5rem,14vw,6rem);
+  line-height:1;
+  color:#FFD700;
+  text-shadow:0 0 30px rgba(255,215,0,0.8), 0 4px 0 #b8860b;
+  animation: glowPulse 2s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%,100% { text-shadow:0 0 20px rgba(255,215,0,0.6), 0 4px 0 #b8860b; }
+  50%      { text-shadow:0 0 50px rgba(255,215,0,1),   0 4px 0 #b8860b; }
+}
+#prompt-word {
+  font-family:'Nunito',sans-serif;
+  font-weight:900;
+  font-size:clamp(1.1rem,3.5vw,1.6rem);
+  color:#FFD700;
+  margin-top:-4px;
+  text-transform:capitalize;
+}
+#speak-btn {
+  margin-top:8px;
+  background:linear-gradient(135deg,#56CCF2,#2F80ED);
+  border:none; border-radius:50px;
+  color:#fff;
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(0.85rem,2vw,1rem);
+  padding:6px 22px;
+  cursor:pointer;
+  box-shadow:0 3px 12px rgba(47,128,237,0.5);
+  transition:transform 0.15s;
+}
+#speak-btn:hover { transform:scale(1.06); }
+#speak-btn:active { transform:scale(0.95); }
+
+/* ── STAR COUNTER BAR ── */
+#counter-wrap {
+  position:relative; z-index:10;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:0 10px;
+  margin-bottom:4px;
+  flex-wrap:wrap;
+}
+.counter-star {
+  font-size:clamp(1.4rem,4.5vw,2rem);
+  transition:transform 0.3s cubic-bezier(.34,1.56,.64,1), filter 0.3s;
+  filter:grayscale(1) brightness(0.4);
+}
+.counter-star.lit {
+  filter:grayscale(0) drop-shadow(0 0 8px #FFD700);
+  transform:scale(1.2);
+  animation:starPop 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes starPop {
+  0%   { transform:scale(1); }
+  50%  { transform:scale(1.5) rotate(20deg); }
+  100% { transform:scale(1.2); }
+}
+
+/* ── COLLECTED COUNT ── */
+#count-display {
+  position:relative; z-index:10;
+  text-align:center;
+  margin-bottom:6px;
+}
+#count-display span {
+  font-family:'Nunito',sans-serif;
+  font-weight:900;
+  font-size:clamp(1rem,3vw,1.3rem);
+  color:rgba(255,255,255,0.7);
+}
+#count-big {
+  font-size:clamp(1.4rem,5vw,2rem) !important;
+  color:#FFD700 !important;
+  text-shadow:0 0 12px rgba(255,215,0,0.6);
+}
+
+/* ── GAME CANVAS ── */
+#sky-canvas {
+  position:fixed;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+}
+
+/* ── FALLING STARS ── */
+.falling-star {
+  position:fixed;
+  z-index:5;
+  cursor:pointer;
+  pointer-events:all;
+  font-size:clamp(2.2rem,8vw,3.5rem);
+  transition:transform 0.1s;
+  filter:drop-shadow(0 0 10px rgba(255,215,0,0.7));
+  animation:fall linear forwards, starWobble 1.2s ease-in-out infinite;
+  transform-origin:center;
+  line-height:1;
+}
+@keyframes fall {
+  from { transform:translateY(-80px) rotate(0deg); }
+  to   { transform:translateY(110vh)  rotate(360deg); }
+}
+@keyframes starWobble {
+  0%,100% { margin-left:0; }
+  25%     { margin-left:10px; }
+  75%     { margin-left:-10px; }
+}
+.falling-star:hover {
+  filter:drop-shadow(0 0 20px #FFD700);
+  transform:scale(1.2);
+}
+.falling-star:active { transform:scale(0.85); }
+
+/* ── POP ANIMATION ── */
+.star-pop {
+  position:fixed;
+  z-index:20;
+  font-size:2rem;
+  pointer-events:none;
+  animation:popFly 0.6s ease-out forwards;
+}
+@keyframes popFly {
+  0%   { transform:scale(0.5); opacity:1; }
+  60%  { transform:scale(1.8); opacity:1; }
+  100% { transform:scale(0); opacity:0; }
+}
+
+/* count pop */
+.count-pop {
+  position:fixed;
+  z-index:25;
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(1.8rem,6vw,3rem);
+  color:#FFD700;
+  text-shadow:0 0 20px #FFD700;
+  pointer-events:none;
+  animation:countFloat 0.9s ease-out forwards;
+}
+@keyframes countFloat {
+  0%   { transform:translateY(0) scale(1); opacity:1; }
+  100% { transform:translateY(-80px) scale(1.4); opacity:0; }
+}
+
+/* ── TOO MANY ── */
+#too-many {
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  z-index:50;
+  background:rgba(255,80,80,0.95);
+  border:4px solid #FF4444;
+  border-radius:28px;
+  padding:20px 30px;
+  text-align:center;
+  transition:transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+#too-many.show { transform:translate(-50%,-50%) scale(1); pointer-events:all; }
+#too-many-emoji { font-size:3rem; }
+#too-many-msg { font-size:clamp(1.2rem,4vw,1.8rem); color:#fff; margin:6px 0; }
+
+/* ── CELEBRATION ── */
+#celebration {
+  display:none;
+  position:fixed; inset:0;
+  background:rgba(0,0,10,0.75);
+  z-index:100;
+  align-items:center; justify-content:center;
+  flex-direction:column;
+}
+#celebration.show { display:flex; }
+#celebrate-card {
+  background:linear-gradient(135deg,#1a1a5e,#2d1b69);
+  border:4px solid #FFD700;
+  border-radius:32px;
+  padding:30px 40px;
+  text-align:center;
+  box-shadow:0 0 60px rgba(255,215,0,0.4), 0 20px 60px rgba(0,0,0,0.5);
+  max-width:420px; width:90%;
+  animation:popIn 0.5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn {
+  from { transform:scale(0.5); opacity:0; }
+  to   { transform:scale(1);   opacity:1; }
+}
+#celebrate-emoji { font-size:4.5rem; margin-bottom:8px; }
+#celebrate-title {
+  font-size:clamp(2rem,6vw,3rem);
+  color:#FFD700;
+  text-shadow:0 0 20px rgba(255,215,0,0.8);
+  margin-bottom:6px;
+}
+#celebrate-msg {
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  font-size:clamp(1rem,3vw,1.2rem);
+  color:rgba(255,255,255,0.85);
+  margin-bottom:20px;
+}
+#next-btn {
+  background:linear-gradient(135deg,#FFD700,#FFA500);
+  border:none; border-radius:50px;
+  color:#1a1a5e;
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(1rem,3vw,1.4rem);
+  padding:12px 36px;
+  cursor:pointer;
+  box-shadow:0 5px 20px rgba(255,215,0,0.5);
+  transition:transform 0.15s;
+}
+#next-btn:hover { transform:scale(1.06); }
+
+/* confetti */
+.confetti-piece {
+  position:fixed;
+  width:10px; height:10px;
+  top:-20px;
+  border-radius:2px;
+  animation:confettiFall linear forwards;
+  z-index:101;
+  pointer-events:none;
+}
+@keyframes confettiFall {
+  0%   { transform:translateY(0) rotate(0deg); opacity:1; }
+  100% { transform:translateY(110vh) rotate(720deg); opacity:0; }
+}
+
+/* shooting star */
+.shooting-star {
+  position:fixed;
+  top:20%;
+  left:-200px;
+  font-size:3rem;
+  z-index:30;
+  pointer-events:none;
+  animation:shoot 1.2s cubic-bezier(.25,.46,.45,.94) forwards;
+  filter:drop-shadow(0 0 15px #FFD700);
+}
+@keyframes shoot {
+  0%   { left:-200px; top:20%; opacity:1; }
+  100% { left:110vw;  top:45%; opacity:0; }
+}
+
+/* ── PROGRESS ── */
+#progress-wrap {
+  position:relative; z-index:10;
+  width:min(400px,88%);
+  margin:0 auto 6px;
+  background:rgba(255,255,255,0.1);
+  border-radius:20px;
+  height:14px;
+  border:2px solid rgba(255,215,0,0.3);
+  overflow:hidden;
+}
+#progress-bar {
+  height:100%;
+  background:linear-gradient(90deg,#FFD700,#FF6B6B,#56E89A);
+  border-radius:20px;
+  width:0%;
+  transition:width 0.7s ease;
+}
+#round-label {
+  position:relative; z-index:10;
+  text-align:center;
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  font-size:clamp(0.75rem,2vw,0.9rem);
+  color:rgba(255,255,255,0.5);
+  margin-bottom:6px;
+}
+
+/* ── PAUSE / SLOW STARS ── */
+body.paused .falling-star { animation-play-state:paused !important; }
+</style>
+</head>
+<body>
+
+<div id="bg-stars"></div>
+<div id="moon"></div>
+
+<div id="header">
+  <h1>⭐ Star Collector Sky!</h1>
+</div>
+
+<div id="prompt-box">
+  <div id="prompt-label">Collect this many stars…</div>
+  <div id="prompt-number">1</div>
+  <div id="prompt-word">one</div>
+  <button id="speak-btn" onclick="speakPrompt()">🔊 Say It Again!</button>
+</div>
+
+<div id="counter-wrap"></div>
+
+<div id="count-display">
+  <span>You have </span><span id="count-big">0</span><span> stars so far!</span>
+</div>
+
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+<div id="round-label">Number <span id="round-num">1</span> of 21</div>
+
+<div id="too-many">
+  <div id="too-many-emoji">😅</div>
+  <div id="too-many-msg">Oops! Too many!<br>Let's try again!</div>
+</div>
+
+<div id="celebration">
+  <div id="celebrate-card">
+    <div id="celebrate-emoji">🏆</div>
+    <div id="celebrate-title">Amazing!</div>
+    <div id="celebrate-msg">You collected them all!</div>
+    <button id="next-btn" onclick="nextRound()">Next Number ➡️</button>
+  </div>
+</div>
+
+<script>
+const TTS_PROXY = '/api/tts';
+
+const WORDS = ['zero','one','two','three','four','five','six','seven',
+               'eight','nine','ten','eleven','twelve','thirteen','fourteen',
+               'fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+
+const STAR_EMOJIS = ['⭐','🌟','✨','💫'];
+const CHEERS = [
+  "You're a superstar!",
+  "Brilliant counting!",
+  "You did it! Amazing!",
+  "Wonderful job!",
+  "You're so clever!",
+  "Fantastic counting!",
+  "What a star you are!",
+];
+
+let currentNumber = 0;
+let collected = 0;
+let fallingInterval = null;
+let audioCache = {};
+let isPlaying = false;
+let roundActive = false;
+let activeFallingStars = [];
+
+// ── BG STARS ─────────────────────────────────────────────
+function makeBgStars() {
+  const container = document.getElementById('bg-stars');
+  for(let i=0;i<120;i++){
+    const s = document.createElement('div');
+    s.className = 'bg-star';
+    const size = 1 + Math.random()*3;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      animation-duration:${1.5+Math.random()*3}s;
+      animation-delay:${Math.random()*3}s;
+    `;
+    container.appendChild(s);
+  }
+}
+
+// ── COUNTER STARS ─────────────────────────────────────────
+function buildCounterStars(n) {
+  const wrap = document.getElementById('counter-wrap');
+  wrap.innerHTML = '';
+  const max = Math.min(n, 20);
+  for(let i=0;i<max;i++){
+    const s = document.createElement('div');
+    s.className = 'counter-star';
+    s.id = `cstar-${i}`;
+    s.textContent = '⭐';
+    wrap.appendChild(s);
+  }
+}
+
+function lightCounterStar(index) {
+  const s = document.getElementById(`cstar-${index}`);
+  if(s) {
+    s.classList.add('lit');
+  }
+}
+
+// ── LOAD ROUND ────────────────────────────────────────────
+function loadRound(n) {
+  currentNumber = n;
+  collected = 0;
+  roundActive = true;
+
+  document.getElementById('prompt-number').textContent = n;
+  document.getElementById('prompt-word').textContent = WORDS[n];
+  document.getElementById('count-big').textContent = '0';
+  document.getElementById('round-num').textContent = n + 1;
+  document.getElementById('progress-bar').style.width = ((n / 21) * 100) + '%';
+
+  buildCounterStars(n);
+  clearAllStars();
+
+  if(n === 0) {
+    // Special case: zero — no stars fall, auto celebrate
+    roundActive = false;
+    setTimeout(() => {
+      speakText("Zero! There are zero stars to collect! Zero means none!");
+      setTimeout(() => showCelebration(0), 2500);
+    }, 600);
+    return;
+  }
+
+  speakPrompt();
+  startFallingStars(n);
+}
+
+// ── FALLING STARS ─────────────────────────────────────────
+function startFallingStars(target) {
+  clearInterval(fallingInterval);
+  // Spawn rate: faster for smaller numbers (more exciting), slower for big numbers
+  const baseDelay = Math.max(600, 1800 - target * 40);
+  spawnStar(target);
+  fallingInterval = setInterval(() => {
+    if(!roundActive) return;
+    // Keep max ~8 stars on screen
+    if(activeFallingStars.length < 8) spawnStar(target);
+  }, baseDelay);
+}
+
+function spawnStar(target) {
+  if(!roundActive) return;
+  const star = document.createElement('div');
+  star.className = 'falling-star';
+  star.textContent = STAR_EMOJIS[Math.floor(Math.random()*STAR_EMOJIS.length)];
+
+  const x = 5 + Math.random() * 85;
+  const duration = 4 + Math.random() * 5;
+  star.style.left = x + 'vw';
+  star.style.animationDuration = duration + 's, 1.2s';
+  star.style.top = '-80px';
+
+  star.onclick = () => handleStarTap(star);
+  document.body.appendChild(star);
+  activeFallingStars.push(star);
+
+  // Auto-remove when off screen
+  const timeout = setTimeout(() => removeStar(star), (duration + 0.5) * 1000);
+  star._timeout = timeout;
+}
+
+function removeStar(star) {
+  clearTimeout(star._timeout);
+  star.remove();
+  activeFallingStars = activeFallingStars.filter(s => s !== star);
+}
+
+function clearAllStars() {
+  clearInterval(fallingInterval);
+  activeFallingStars.forEach(s => { clearTimeout(s._timeout); s.remove(); });
+  activeFallingStars = [];
+}
+
+// ── TAP STAR ──────────────────────────────────────────────
+async function handleStarTap(star) {
+  if(!roundActive) return;
+
+  const rect = star.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+
+  // Pop animation
+  const pop = document.createElement('div');
+  pop.className = 'star-pop';
+  pop.textContent = '⭐';
+  pop.style.left = cx + 'px';
+  pop.style.top  = cy + 'px';
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 700);
+
+  removeStar(star);
+  collected++;
+  document.getElementById('count-big').textContent = collected;
+
+  // Light up counter star
+  lightCounterStar(collected - 1);
+
+  // Floating count number
+  const cp = document.createElement('div');
+  cp.className = 'count-pop';
+  cp.textContent = collected;
+  cp.style.left = (cx - 30) + 'px';
+  cp.style.top  = (cy - 20) + 'px';
+  document.body.appendChild(cp);
+  setTimeout(() => cp.remove(), 1000);
+
+  // Speak the count
+  speakText(WORDS[collected]);
+
+  if(collected === currentNumber) {
+    // WIN!
+    roundActive = false;
+    clearAllStars();
+    setTimeout(() => showCelebration(currentNumber), 500);
+  } else if(collected > currentNumber) {
+    // TOO MANY (shouldn't happen since we clear on win, but safety)
+    tooMany();
+  }
+}
+
+// ── TOO MANY ──────────────────────────────────────────────
+function tooMany() {
+  roundActive = false;
+  clearAllStars();
+  const box = document.getElementById('too-many');
+  box.classList.add('show');
+  speakText('Oops! Too many stars! Let\'s try again!');
+  setTimeout(() => {
+    box.classList.remove('show');
+    loadRound(currentNumber);
+  }, 2500);
+}
+
+// ── CELEBRATION ───────────────────────────────────────────
+function showCelebration(n) {
+  launchConfetti();
+  shootAcross();
+
+  const emojis = ['🌟','🚀','🎉','🏆','✨','🌈','💫','🎊'];
+  document.getElementById('celebrate-emoji').textContent = emojis[n % emojis.length];
+  document.getElementById('celebrate-title').textContent = n + '!';
+  document.getElementById('celebrate-msg').textContent = CHEERS[n % CHEERS.length];
+
+  const isLast = n === 20;
+  document.getElementById('next-btn').textContent = isLast ? '🔄 Play Again!' : 'Next Number ➡️';
+  document.getElementById('next-btn').onclick = isLast ? resetGame : nextRound;
+
+  document.getElementById('celebration').classList.add('show');
+
+  const msg = n === 0
+    ? 'Zero means none! Great job!'
+    : `${CHEERS[n % CHEERS.length]} You collected ${WORDS[n]} star${n===1?'':'s'}!`;
+  speakText(msg);
+}
+
+function nextRound() {
+  document.getElementById('celebration').classList.remove('show');
+  loadRound(currentNumber + 1);
+}
+
+function resetGame() {
+  document.getElementById('celebration').classList.remove('show');
+  loadRound(0);
+}
+
+// ── SHOOTING STAR ─────────────────────────────────────────
+function shootAcross() {
+  const s = document.createElement('div');
+  s.className = 'shooting-star';
+  s.textContent = '🚀';
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 1400);
+}
+
+// ── CONFETTI ──────────────────────────────────────────────
+function launchConfetti() {
+  const cols = ['#FFD700','#FF6B6B','#56E89A','#56CCF2','#BB6BD9','#FF6FCF','#fff'];
+  for(let i=0;i<60;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = cols[Math.floor(Math.random()*cols.length)];
+    c.style.animationDuration = (1.5+Math.random()*2)+'s';
+    c.style.animationDelay = (Math.random()*0.6)+'s';
+    c.style.borderRadius = Math.random()>0.5?'50%':'2px';
+    document.body.appendChild(c);
+    c.addEventListener('animationend',()=>c.remove());
+  }
+}
+
+// ── TTS ───────────────────────────────────────────────────
+async function speakPrompt() {
+  const n = currentNumber;
+  if(n === 0) {
+    await speakText('Zero! Can you collect zero stars? Zero means none!');
+  } else {
+    await speakText(`Collect ${WORDS[n]} star${n===1?'':'s'}!`);
+  }
+}
+
+async function speakText(text) {
+  if(audioCache[text]) { playBuf(audioCache[text]); return; }
+  try {
+    const resp = await fetch(TTS_PROXY, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text})
+    });
+    if(!resp.ok) return;
+    const buf = await resp.arrayBuffer();
+    audioCache[text] = buf;
+    playBuf(buf);
+  } catch(e) { console.warn('TTS',e); }
+}
+
+function playBuf(buf) {
+  const blob = new Blob([buf],{type:'audio/mpeg'});
+  const url  = URL.createObjectURL(blob);
+  const audio = new Audio(url);
+  audio.onended = () => URL.revokeObjectURL(url);
+  audio.play().catch(()=>{});
+}
+
+// ── BACKGROUND MUSIC ──────────────────────────────────────
+let musicCtx = null;
+let musicNodes = [];
+let musicStarted = false;
+
+function startMusic() {
+  if(musicStarted) return;
+  musicStarted = true;
+  musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // Master gain — keep music soft so voice stays clear
+  const master = musicCtx.createGain();
+  master.gain.value = 0.10;
+  master.connect(musicCtx.destination);
+
+  // Reverb (convolver with impulse)
+  const convolver = musicCtx.createConvolver();
+  const impulseLen = musicCtx.sampleRate * 1.5;
+  const impulse = musicCtx.createBuffer(2, impulseLen, musicCtx.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d = impulse.getChannelData(ch);
+    for(let i=0;i<impulseLen;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/impulseLen,2.5);
+  }
+  convolver.buffer = impulse;
+  convolver.connect(master);
+
+  const dry = musicCtx.createGain(); dry.gain.value = 0.7; dry.connect(master);
+  const wet = musicCtx.createGain(); wet.gain.value = 0.3; wet.connect(convolver);
+
+  // Gentle glockenspiel melody — C major, child-friendly
+  // Notes: C5 D5 E5 G5 A5 C6
+  const NOTE = {
+    C4:261.63, D4:293.66, E4:329.63, G4:392.00, A4:440.00,
+    C5:523.25, D5:587.33, E5:659.25, G5:783.99, A5:880.00, C6:1046.50
+  };
+
+  // A simple 8-bar looping melody
+  const melody = [
+    {n:'C5',dur:0.5},{n:'E5',dur:0.5},{n:'G5',dur:0.5},{n:'E5',dur:0.5},
+    {n:'D5',dur:0.5},{n:'F',dur:0},{n:'D5',dur:0.5},{n:'C5',dur:1.0},
+    {n:'E5',dur:0.5},{n:'G5',dur:0.5},{n:'A5',dur:0.5},{n:'G5',dur:0.5},
+    {n:'E5',dur:0.5},{n:'D5',dur:0.5},{n:'C5',dur:1.0},{n:'C5',dur:0.5},
+  ].filter(x=>x.n!=='F'); // remove placeholder
+
+  // Pad chords underneath
+  const chords = [
+    [NOTE.C4, NOTE.E4, NOTE.G4],
+    [NOTE.G4*0.75, NOTE.D4, NOTE.G4],
+    [NOTE.A4*0.5, NOTE.C4, NOTE.E4],
+    [NOTE.G4*0.75, NOTE.D4, NOTE.G4],
+  ];
+
+  const BPM = 96;
+  const BEAT = 60 / BPM;
+  const loopLen = melody.reduce((a,x)=>a+(x.dur||0.5),0) * BEAT;
+
+  function playNote(freq, start, duration, gainNode) {
+    const osc = musicCtx.createOscillator();
+    const g   = musicCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    osc.connect(g); g.connect(gainNode);
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(0.6, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, start + duration * 0.9);
+    osc.start(start);
+    osc.stop(start + duration);
+  }
+
+  function scheduleLoop(startTime) {
+    // Melody
+    let t = startTime;
+    melody.forEach(step => {
+      const freq = NOTE[step.n];
+      if(freq) playNote(freq, t, (step.dur||0.5)*BEAT*0.8, dry);
+      t += (step.dur||0.5) * BEAT;
+    });
+
+    // Chords — one per 4 beats
+    chords.forEach((chord, i) => {
+      const ct = startTime + i * 4 * BEAT;
+      chord.forEach(f => {
+        const osc = musicCtx.createOscillator();
+        const g = musicCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = f;
+        osc.connect(g); g.connect(wet);
+        g.gain.setValueAtTime(0, ct);
+        g.gain.linearRampToValueAtTime(0.15, ct+0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, ct + 4*BEAT*0.95);
+        osc.start(ct); osc.stop(ct + 4*BEAT);
+      });
+    });
+
+    // Schedule next loop
+    const nextStart = startTime + loopLen;
+    const delay = (nextStart - musicCtx.currentTime) * 1000 - 200;
+    setTimeout(() => scheduleLoop(nextStart), Math.max(0, delay));
+  }
+
+  scheduleLoop(musicCtx.currentTime + 0.1);
+}
+
+// Start music on first tap anywhere (browser autoplay policy)
+document.addEventListener('click', startMusic, { once: true });
+document.addEventListener('touchstart', startMusic, { once: true });
+
+
+makeBgStars();
+loadRound(1); // start at 1 (skip 0 for first play, can navigate back)
+</script>
+</body>
+</html>
